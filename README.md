@@ -1,13 +1,13 @@
-# CI/CD demo (GitHub Actions)
+# AI_Demo · GitHub Actions and GitHub Pages
 
-This repo is a small demo of **continuous integration** (test + build on every change) and **continuous deployment** (publish a static site to **GitHub Pages** when you push to `main`).
+A small JavaScript greeting shows how a code change reaches a live website. [lib.js](lib.js) formats a name and falls back to “world” for blank input. The [tests](lib.test.js) check the helper, and the [site generator](scripts/build-site.mjs) uses it to write `_site/index.html`.
 
-This **README** is the project document: overview (steps), takeaways, and setup. If you still use `ci_cd project.docx`, copy sections from here into that file so Word and the repo stay aligned.
+The [workflow](.github/workflows/ci-cd.yml) tests and builds pull requests targeting `main`. A push to `main` repeats those checks, packages the site and publishes it to GitHub Pages when Pages is configured.
 
 ## Project overview (step by step)
 
 1. **Local work** — You change `lib.js`, tests, or `scripts/build-site.mjs`, then run `npm test` and `npm run build` on your machine.
-2. **Publish changes** — You push a branch or open/update a **pull request** against `main` (or push directly to `main`).
+2. **Publish changes** — You open or update a **pull request** against `main` (or push directly to `main`).
 3. **Workflow starts** — GitHub runs `.github/workflows/ci-cd.yml` because of the `on:` triggers (`push` / `pull_request` to `main`).
 4. **Continuous integration** — The **Test** job checks out the repo, installs Node dependencies, runs **`npm test`**, then runs **`npm run build`** so failures block the pipeline before anything is published.
 5. **Gate on branch** — **Build site** and **Deploy to GitHub Pages** run only on a **`push` to `main`**, not on PRs alone, so merges to `main` are the release line.
@@ -19,8 +19,7 @@ This **README** is the project document: overview (steps), takeaways, and setup.
 
 - **CI before CD** — Tests and build run on every relevant push and PR, so broken code is caught early and does not get deployed from `main`.
 - **Branch policy** — Deploy jobs use `if:` conditions so only **`main`** (and only `push`, not mere PRs) triggers production publishing; PRs still get full CI feedback.
-- **Job separation** — *Test* → *Build artifact* → *Deploy* are separate jobs: clearer logs, and **Pages** deploy permissions stay on the minimal deploy job.
-- **Least privilege** — `pages: write` and `id-token: write` are granted only on the **deploy** job, not on every step.
+- **Job permissions** — Test, build and deploy run separately. The workflow declares `pages: write` and `id-token: write` at workflow level, so all three jobs inherit them.
 - **Reproducible builds** — The same commands (`npm install`, `npm test`, `npm run build`) run locally and in CI; pin Node version in the workflow to match your team.
 - **Extensible pattern** — Swap GitHub Pages for another target (container registry, S3, Kubernetes, etc.) by adding or replacing deploy jobs while keeping the test/build gate.
 
